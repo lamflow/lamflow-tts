@@ -90,10 +90,13 @@ jobs:
       - name: Verify sealed Plugin ABI v3 exports
         run: |
           set -euo pipefail
-          EXPORTS=$(nm -gU build/liblmflow_tts.dylib | awk '$2 == "T" {print $3}' | sort)
+          EXPORTS=$(nm -gU build/liblmflow_tts.dylib | awk '$2 == "T" {print $3}' | sed 's/^_//' | sort)
           echo "$EXPORTS"
-          COUNT=$(echo "$EXPORTS" | wc -l)
-          test "$COUNT" -eq 3
+          BAD=$(echo "$EXPORTS" | grep -Ev '^lmflow_kernel_plugin_(abi_version|core_abi_version|register|min_runtime_version|required_features|required_feature_names)$' || true)
+          test -z "$BAD"
+          for req in lmflow_kernel_plugin_abi_version lmflow_kernel_plugin_core_abi_version lmflow_kernel_plugin_register; do
+            echo "$EXPORTS" | grep -qx "$req"
+          done
 
       - name: Run C++ & CLI Tests
         run: ctest --test-dir build --output-on-failure

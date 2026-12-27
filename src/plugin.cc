@@ -12,4 +12,13 @@ LMFLOW_REGISTER_KERNEL_AS(TtsSynthesizeKernel, "TtsSynthesize");
 LMFLOW_REGISTER_KERNEL_AS(TextStreamSourceKernel, "TextStreamSource");
 LMFLOW_REGISTER_KERNEL_AS(WavAudioSinkKernel, "WavAudioSink");
 
+#ifdef LMFLOW_DEFINE_KERNEL_PLUGIN_COMPAT_EX
+LMFLOW_DEFINE_KERNEL_PLUGIN_COMPAT_EX(
+    "0.9.0",
+    LMFLOW_HOST_FEATURE_KERNEL_HOOKS |
+        LMFLOW_HOST_FEATURE_STREAMING_CONTINUE |
+        LMFLOW_HOST_FEATURE_LIVE_OPTIONS,
+    "kernel_hooks,streaming_continue,live_options")
+#else
 LMFLOW_DEFINE_KERNEL_PLUGIN()
+#endif
