@@ -1,3 +1,1 @@
-_lmflow_kernel_plugin_abi_version
-_lmflow_kernel_plugin_core_abi_version
-_lmflow_kernel_plugin_register
+_lmflow_kernel_plugin_*
