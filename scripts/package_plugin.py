@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package lmflow-tts plugin shared library + bundled sherpa-onnx/ORT runtime deps + plugin.json."""
+"""Package lamflow-tts plugin shared library + bundled sherpa-onnx/ORT runtime deps + plugin.json."""
 import argparse
 import json
 import os
@@ -117,8 +117,8 @@ def read_plugin_yaml_compat(repo_root: Path) -> dict[str, object]:
         if ":" not in content:
             continue
         key, val = [part.strip() for part in content.split(":", 1)]
-        if key == "min_lmflow_version" and val:
-            compat["min_lmflow_version"] = val.strip('"').strip("'")
+        if key == "min_lamflow_version" and val:
+            compat["min_lamflow_version"] = val.strip('"').strip("'")
         elif key in ("required_features", "optional_features"):
             if val:
                 compat[key] = _parse_yaml_string_list(val)
@@ -144,13 +144,13 @@ def main() -> int:
 
     if args.target.startswith("linux"):
         target_os = "linux"
-        plugin_name = "liblmflow_tts.so"
+        plugin_name = "liblamflow_tts.so"
     elif args.target.startswith("macos"):
         target_os = "macos"
-        plugin_name = "liblmflow_tts.dylib"
+        plugin_name = "liblamflow_tts.dylib"
     elif args.target.startswith("windows"):
         target_os = "windows"
-        plugin_name = "lmflow_tts.dll"
+        plugin_name = "lamflow_tts.dll"
     else:
         raise ValueError(f"unsupported target {args.target}")
 
@@ -165,7 +165,7 @@ def main() -> int:
 
     tag = args.version if args.version.startswith("v") else f"v{args.version}"
     semver = tag.lstrip("v")
-    pkg_stem = f"lmflow-tts-{tag}-{args.target}"
+    pkg_stem = f"lamflow-tts-{tag}-{args.target}"
     stage = out_dir / pkg_stem
     if stage.exists():
         shutil.rmtree(stage)
@@ -196,10 +196,10 @@ def main() -> int:
     compat = read_plugin_yaml_compat(repo_root)
     meta = {
         "schema_version": 1,
-        "name": "lmflow-tts",
+        "name": "lamflow-tts",
         "version": semver,
         "tag": tag,
-        "repo": "lmflow-ai/lmflow-tts",
+        "repo": "lamflow/lamflow-tts",
         "target": args.target,
         "kind": "shared_plugin",
         "entrypoint": plugin_dst.name,

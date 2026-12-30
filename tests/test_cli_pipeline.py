@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end CLI smoke test for lmflow-tts Plugin ABI v3."""
+"""End-to-end CLI smoke test for lamflow-tts Plugin ABI v3."""
 
 import os
 import pathlib
@@ -11,14 +11,14 @@ import tempfile
 
 def main() -> int:
     if len(sys.argv) < 4:
-        print("usage: test_cli_pipeline.py <lmflow_bin> <plugin_dir> <pipeline_yaml>", file=sys.stderr)
+        print("usage: test_cli_pipeline.py <lamflow_bin> <plugin_dir> <pipeline_yaml>", file=sys.stderr)
         return 2
-    lmflow_bin, plugin_dir, pipeline_yaml = sys.argv[1], sys.argv[2], sys.argv[3]
+    lamflow_bin, plugin_dir, pipeline_yaml = sys.argv[1], sys.argv[2], sys.argv[3]
     env = os.environ.copy()
-    env["LMFLOW_KERNEL_PATH"] = plugin_dir
+    env["LAMFLOW_KERNEL_PATH"] = plugin_dir
 
     contracts = subprocess.run(
-        [lmflow_bin, "kernels", "--contracts"],
+        [lamflow_bin, "kernels", "--contracts"],
         check=True,
         capture_output=True,
         text=True,
@@ -26,19 +26,19 @@ def main() -> int:
     )
     for kernel_name in ("TtsSynthesize", "TextStreamSource", "WavAudioSink"):
         assert kernel_name in contracts.stdout, (
-            f'missing {kernel_name} in lmflow kernels --contracts:\n{contracts.stdout}'
+            f'missing {kernel_name} in lamflow kernels --contracts:\n{contracts.stdout}'
         )
 
     with tempfile.TemporaryDirectory() as tmpdir:
         out_wav = pathlib.Path(tmpdir) / "speech.wav"
         run = subprocess.run(
             [
-                lmflow_bin,
+                lamflow_bin,
                 "run",
                 pipeline_yaml,
                 "--",
                 f"output_wav={out_wav.as_posix()}",
-                "text=Hello LMFlow! Streaming TTS works smoothly.",
+                "text=Hello LamFlow! Streaming TTS works smoothly.",
             ],
             check=True,
             capture_output=True,

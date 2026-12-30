@@ -1,24 +1,24 @@
-#include <lmflow/plugin.hpp>
+#include <lamflow/plugin.hpp>
 
 #include "text_stream_source.hpp"
 #include "tts_synthesize.hpp"
 #include "wav_audio_sink.hpp"
 
-using lmflow_tts::TextStreamSourceKernel;
-using lmflow_tts::TtsSynthesizeKernel;
-using lmflow_tts::WavAudioSinkKernel;
+using lamflow_tts::TextStreamSourceKernel;
+using lamflow_tts::TtsSynthesizeKernel;
+using lamflow_tts::WavAudioSinkKernel;
 
-LMFLOW_REGISTER_KERNEL_AS(TtsSynthesizeKernel, "TtsSynthesize");
-LMFLOW_REGISTER_KERNEL_AS(TextStreamSourceKernel, "TextStreamSource");
-LMFLOW_REGISTER_KERNEL_AS(WavAudioSinkKernel, "WavAudioSink");
+LAMFLOW_REGISTER_KERNEL_AS(TtsSynthesizeKernel, "TtsSynthesize");
+LAMFLOW_REGISTER_KERNEL_AS(TextStreamSourceKernel, "TextStreamSource");
+LAMFLOW_REGISTER_KERNEL_AS(WavAudioSinkKernel, "WavAudioSink");
 
-#ifdef LMFLOW_DEFINE_KERNEL_PLUGIN_COMPAT_EX
-LMFLOW_DEFINE_KERNEL_PLUGIN_COMPAT_EX(
+#ifdef LAMFLOW_DEFINE_KERNEL_PLUGIN_COMPAT_EX
+LAMFLOW_DEFINE_KERNEL_PLUGIN_COMPAT_EX(
     "0.9.0",
-    LMFLOW_HOST_FEATURE_KERNEL_HOOKS |
-        LMFLOW_HOST_FEATURE_STREAMING_CONTINUE |
-        LMFLOW_HOST_FEATURE_LIVE_OPTIONS,
+    LAMFLOW_HOST_FEATURE_KERNEL_HOOKS |
+        LAMFLOW_HOST_FEATURE_STREAMING_CONTINUE |
+        LAMFLOW_HOST_FEATURE_LIVE_OPTIONS,
     "kernel_hooks,streaming_continue,live_options")
 #else
-LMFLOW_DEFINE_KERNEL_PLUGIN()
+LAMFLOW_DEFINE_KERNEL_PLUGIN()
 #endif

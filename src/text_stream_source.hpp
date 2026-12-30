@@ -5,18 +5,18 @@
 #include <string>
 #include <vector>
 
-#include <lmflow/flow.hpp>
+#include <lamflow/flow.hpp>
 
-namespace lmflow_tts {
+namespace lamflow_tts {
 
-class TextStreamSourceKernel final : public lmflow::Kernel {
+class TextStreamSourceKernel final : public lamflow::Kernel {
  public:
-  static void GetContract(lmflow::Contract& c) {
-    c.OutputSetBuiltin(0, LMFLOW_TYPE_STR);
+  static void GetContract(lamflow::Contract& c) {
+    c.OutputSetBuiltin(0, LAMFLOW_TYPE_STR);
   }
 
-  lmflow::Status Initialize(lmflow::Context& cc) override {
-    text_ = cc.OptionStr("text", "Hello from LMFlow streaming text to speech.");
+  lamflow::Status Initialize(lamflow::Context& cc) override {
+    text_ = cc.OptionStr("text", "Hello from LamFlow streaming text to speech.");
     words_per_token_ =
         std::max<int64_t>(0, cc.OptionI64("words_per_token", 2));
     token_interval_ms_ =
@@ -25,23 +25,23 @@ class TextStreamSourceKernel final : public lmflow::Kernel {
     ts_step_us_ = std::max<int64_t>(1, cc.OptionI64("ts_step_us", 20000));
     repeat_ = std::max<int64_t>(1, cc.OptionI64("repeat", 1));
     BuildTokens();
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status BeginRun(lmflow::Context&) override {
+  lamflow::Status BeginRun(lamflow::Context&) override {
     index_ = 0;
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status Process(lmflow::Context& cc) override {
+  lamflow::Status Process(lamflow::Context& cc) override {
     if (index_ >= tokens_.size()) {
       cc.SourceDone();
-      return lmflow::Status::Ok();
+      return lamflow::Status::Ok();
     }
     const bool is_final = (index_ + 1 == tokens_.size());
     const int64_t ts =
         start_ts_us_ + static_cast<int64_t>(index_) * ts_step_us_;
-    lmflow::Packet pkt = lmflow::Packet::FromStr(tokens_[index_].c_str()).At(ts);
+    lamflow::Packet pkt = lamflow::Packet::FromStr(tokens_[index_].c_str()).At(ts);
     pkt.SetMetadata("llm.token_index", static_cast<int64_t>(index_));
     pkt.SetMetadata("llm.is_final", is_final);
     cc.Emit(0, std::move(pkt));
@@ -53,7 +53,7 @@ class TextStreamSourceKernel final : public lmflow::Kernel {
     } else if (token_interval_ms_ > 0) {
       cc.SourceYield(static_cast<uint64_t>(token_interval_ms_));
     }
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
  private:
@@ -99,4 +99,4 @@ class TextStreamSourceKernel final : public lmflow::Kernel {
   size_t index_ = 0;
 };
 
-}  // namespace lmflow_tts
+}  // namespace lamflow_tts

@@ -1,21 +1,21 @@
 schema_version: 1
-name: lmflow-tts
+name: lamflow-tts
 version: 0.1.2
 license: Apache-2.0
-repository: https://github.com/lmflow-ai/lmflow-tts
-description: Streaming neural & prosodic TTS kernels for LMFlow (Kokoro / Piper VITS / Matcha / Kitten via sherpa-onnx + built-in synth backend).
+repository: https://github.com/lamflow/lamflow-tts
+description: Streaming neural & prosodic TTS kernels for LamFlow (Kokoro / Piper VITS / Matcha / Kitten via sherpa-onnx + built-in synth backend).
 abi:
   core_abi_version: 6
   plugin_abi_version: 3
-  min_lmflow_version: "0.9.0"
+  min_lamflow_version: "0.9.0"
   required_features:
     - kernel_hooks
     - streaming_continue
     - live_options
   optional_features:
     - graph_reset
-library_target: lmflow_tts
-static_library_target: lmflow_tts_static
+library_target: lamflow_tts
+static_library_target: lamflow_tts_static
 kernels:
   - name: TtsSynthesize
     summary: Streaming text-to-speech synthesis with sentence buffering, low-latency chunk emission, live speed/voice switching, and barge-in interruption.
@@ -29,7 +29,7 @@ kernels:
     outputs:
       - { index: 0, name: text, type: Str, optional: false }
   - name: WavAudioSink
-    summary: RIFF/WAVE PCM16/F32 audio file sink for LMFlow F32 audio streams.
+    summary: RIFF/WAVE PCM16/F32 audio file sink for LamFlow F32 audio streams.
     inputs:
       - { index: 0, name: audio, type: Buffer, optional: false }
     outputs: []

@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include <lmflow/flow.hpp>
+#include <lamflow/flow.hpp>
 
 #include "text_stream_source.hpp"
 #include "tts_synthesize.hpp"
@@ -27,7 +27,7 @@ namespace {
 
 void TestStreamingGraphAndWavOutput() {
   const std::string wav_path =
-      (std::filesystem::temp_directory_path() / "lmflow_tts_test_out.wav").generic_string();
+      (std::filesystem::temp_directory_path() / "lamflow_tts_test_out.wav").generic_string();
   std::remove(wav_path.c_str());
 
   const std::string yaml = R"(
@@ -60,7 +60,7 @@ nodes:
       format: pcm16
 )";
 
-  auto graph = lmflow::Graph::from_yaml(yaml.c_str());
+  auto graph = lamflow::Graph::from_yaml(yaml.c_str());
   auto poller = graph.add_poller("audio_out");
   CHECK(graph.start().ok());
 
@@ -70,10 +70,10 @@ nodes:
   int saw_ttfa = 0;
 
   while (auto opt = poller.next()) {
-    const lmflow::Packet& pkt = *opt;
-    LMFlowBuffer buf{};
+    const lamflow::Packet& pkt = *opt;
+    LamFlowBuffer buf{};
     CHECK(pkt.AsBuffer(&buf));
-    CHECK(buf.dtype == LMFLOW_DTYPE_F32);
+    CHECK(buf.dtype == LAMFLOW_DTYPE_F32);
     CHECK(buf.ndim == 2 && buf.shape[1] == 1 && buf.shape[0] > 0);
     total_frames += buf.shape[0];
 
@@ -149,21 +149,21 @@ nodes:
       chunk_ms: 50
       sentence_buffering: true
 )";
-  auto graph = lmflow::Graph::from_yaml(yaml.c_str());
+  auto graph = lamflow::Graph::from_yaml(yaml.c_str());
   auto poller = graph.add_poller("audio_out");
   CHECK(graph.start().ok());
 
   auto in = graph.input("text_in");
-  CHECK(in.send(lmflow::Packet::FromStr("你好").At(1000)).ok());
-  CHECK(in.send(lmflow::Packet::FromStr("世界。第二").At(2000)).ok());
-  CHECK(in.send(lmflow::Packet::FromStr("句！尾段").At(3000)).ok());
+  CHECK(in.send(lamflow::Packet::FromStr("你好").At(1000)).ok());
+  CHECK(in.send(lamflow::Packet::FromStr("世界。第二").At(2000)).ok());
+  CHECK(in.send(lamflow::Packet::FromStr("句！尾段").At(3000)).ok());
   CHECK(graph.close_input("text_in").ok());
 
   int final_count = 0;
   int chunk_count = 0;
   int64_t prev_ts = -1;
   while (auto opt = poller.next()) {
-    const lmflow::Packet& pkt = *opt;
+    const lamflow::Packet& pkt = *opt;
     ++chunk_count;
     CHECK(pkt.Timestamp() > prev_ts);
     prev_ts = pkt.Timestamp();
@@ -198,18 +198,18 @@ nodes:
       speed: 1.0
       barge_in_generation: 0
 )";
-  auto graph = lmflow::Graph::from_yaml(yaml.c_str());
+  auto graph = lamflow::Graph::from_yaml(yaml.c_str());
   auto poller = graph.add_poller("audio_out");
   CHECK(graph.start().ok());
 
   uint64_t v1 = 0;
   CHECK(graph.update_node_options_ex(
       "tts", R"({"speaker_id": 3, "speed": 1.5, "gain": 0.8})",
-      LMFLOW_OPTIONS_MERGE_PATCH, LMFLOW_TS_UNSET, &v1).ok());
+      LAMFLOW_OPTIONS_MERGE_PATCH, LAMFLOW_TS_UNSET, &v1).ok());
   CHECK(v1 >= 1);
 
   auto in = graph.input("text_in");
-  auto p1 = lmflow::Packet::FromStr("First reply.").At(1000);
+  auto p1 = lamflow::Packet::FromStr("First reply.").At(1000);
   p1.SetMetadata("llm.is_final", true);
   CHECK(in.send(std::move(p1)).ok());
 
@@ -217,7 +217,7 @@ nodes:
   while (true) {
     auto opt = poller.next();
     CHECK(opt.has_value());
-    const lmflow::Packet& pkt = *opt;
+    const lamflow::Packet& pkt = *opt;
     ++first_utt_chunks;
     int64_t sid = -1;
     double spd = 0.0;
@@ -230,14 +230,14 @@ nodes:
 
   // Immutable option change rolls back without breaking the stream.
   CHECK(graph.update_node_options("tts", R"({"sample_rate": 48000})").ok());
-  auto p2 = lmflow::Packet::FromStr("Still ok.").At(500000);
+  auto p2 = lamflow::Packet::FromStr("Still ok.").At(500000);
   p2.SetMetadata("llm.is_final", true);
   CHECK(in.send(std::move(p2)).ok());
 
   while (true) {
     auto opt = poller.next();
     CHECK(opt.has_value());
-    const lmflow::Packet& pkt = *opt;
+    const lamflow::Packet& pkt = *opt;
     int64_t sr = 0;
     CHECK(pkt.Metadata("audio.sample_rate", &sr) && sr == 24000);
     bool fin = false;
@@ -247,22 +247,22 @@ nodes:
   CHECK(graph.wait_done().ok());
 
   // Barge-in drops partial buffered text and bumps generation.
-  auto g2 = lmflow::Graph::from_yaml(yaml.c_str());
+  auto g2 = lamflow::Graph::from_yaml(yaml.c_str());
   auto poll2 = g2.add_poller("audio_out");
   CHECK(g2.start().ok());
   auto in2 = g2.input("text_in");
 
-  CHECK(in2.send(lmflow::Packet::FromStr("stale interrupted fragment").At(1000)).ok());
+  CHECK(in2.send(lamflow::Packet::FromStr("stale interrupted fragment").At(1000)).ok());
   CHECK(g2.wait_until_idle().ok());
   CHECK(g2.update_node_options("tts", R"({"barge_in_generation": 1, "speaker_id": 2})").ok());
-  auto fresh = lmflow::Packet::FromStr("Fresh.").At(50000);
+  auto fresh = lamflow::Packet::FromStr("Fresh.").At(50000);
   fresh.SetMetadata("llm.is_final", true);
   CHECK(in2.send(std::move(fresh)).ok());
   CHECK(g2.close_input("text_in").ok());
 
   int fresh_utterances = 0;
   while (auto opt = poll2.next()) {
-    const lmflow::Packet& pkt = *opt;
+    const lamflow::Packet& pkt = *opt;
     int64_t gen = -1;
     int64_t sid = -1;
     CHECK(pkt.Metadata("tts.generation", &gen) && gen == 1);
@@ -290,7 +290,7 @@ nodes:
       backend: sherpa_onnx
       kokoro_model: /nonexistent/kokoro.onnx
 )";
-  auto g = lmflow::Graph::from_yaml(bad_yaml);
+  auto g = lamflow::Graph::from_yaml(bad_yaml);
   CHECK(!g.start().ok());
   std::cout << "[PASS] TestSherpaValidationErrorPath\n";
 }
@@ -298,14 +298,14 @@ nodes:
 }  // namespace
 
 int main() {
-  CHECK(lmflow::RegisterKernel<lmflow_tts::TtsSynthesizeKernel>("TtsSynthesize") == 0);
-  CHECK(lmflow::RegisterKernel<lmflow_tts::TextStreamSourceKernel>("TextStreamSource") == 0);
-  CHECK(lmflow::RegisterKernel<lmflow_tts::WavAudioSinkKernel>("WavAudioSink") == 0);
+  CHECK(lamflow::RegisterKernel<lamflow_tts::TtsSynthesizeKernel>("TtsSynthesize") == 0);
+  CHECK(lamflow::RegisterKernel<lamflow_tts::TextStreamSourceKernel>("TextStreamSource") == 0);
+  CHECK(lamflow::RegisterKernel<lamflow_tts::WavAudioSinkKernel>("WavAudioSink") == 0);
 
   TestStreamingGraphAndWavOutput();
   TestCjkBufferingAndEndRunFlush();
   TestLiveOptionsRollbackAndBargeIn();
   TestSherpaValidationErrorPath();
-  std::cout << "All lmflow-tts C++ kernel tests passed!\n";
+  std::cout << "All lamflow-tts C++ kernel tests passed!\n";
   return 0;
 }
