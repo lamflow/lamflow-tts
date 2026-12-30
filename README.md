@@ -1,18 +1,18 @@
-# lmflow-tts
+# lamflow-tts
 
-[![Release](https://img.shields.io/github/v/release/lmflow-ai/lmflow-tts?style=flat-square&color=14b8a6)](https://github.com/lmflow-ai/lmflow-tts/releases)
-[![CI](https://github.com/lmflow-ai/lmflow-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/lmflow-ai/lmflow-tts/actions/workflows/ci.yml)
-[![ABI](https://img.shields.io/badge/ABI-Core%20v6%20%C2%B7%20Plugin%20v3-0f172a?style=flat-square)](https://github.com/lmflow-ai/lmflow/blob/main/docs/kernel-plugins.md)
+[![Release](https://img.shields.io/github/v/release/lamflow/lamflow-tts?style=flat-square&color=14b8a6)](https://github.com/lamflow/lamflow-tts/releases)
+[![CI](https://github.com/lamflow/lamflow-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/lamflow/lamflow-tts/actions/workflows/ci.yml)
+[![ABI](https://img.shields.io/badge/ABI-Core%20v6%20%C2%B7%20Plugin%20v3-0f172a?style=flat-square)](https://github.com/lamflow/lamflow/blob/main/docs/kernel-plugins.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](LICENSE)
 
-Streaming Text-to-Speech (TTS) plugin for [LMFlow](https://github.com/lmflow-ai/lmflow) (**Core ABI v6 / Plugin ABI v3**).
+Streaming Text-to-Speech (TTS) plugin for [LamFlow](https://github.com/lamflow/lamflow) (**Core ABI v6 / Plugin ABI v3**).
 
-Completes LMFlow's on-device **See + Hear + Think + Speak** multimodal loop ([voice assistant demo](https://github.com/lmflow-ai/lmflow/blob/main/docs/demos/voice-assistant.md)) with:
+Completes LamFlow's on-device **See + Hear + Think + Speak** multimodal loop ([voice assistant demo](https://github.com/lamflow/lamflow/blob/main/docs/demos/voice-assistant.md)) with:
 
 - **Neural ONNX TTS via `sherpa-onnx` C API** — supports **Kokoro**, **Piper / VITS**, **Matcha**, and **Kitten** models with multi-speaker selection, speed control, and cross-`Graph::Reset()` model residency.
 - **Zero-dependency `synth` backend** — deterministic prosodic formant speech-cadence synthesis so CI, tests, TTFA benchmarks, and full-duplex audio demos run out of the box without downloading large weights.
-- **Low-latency chunked streaming** — sentence/clause boundary buffering (`.,!?;` and CJK `。！？；：`) + `Context::ContinueStreaming()` emitting configurable 40 ms `LMFLOW_DTYPE_F32` `[frames, 1]` chunks with canonical audio metadata.
-- **Live zero-downtime control & barge-in** — hot-swap `speed`, `speaker_id`, `gain`, `chunk_ms`, or increment `barge_in_generation` via `Graph::UpdateNodeOptions` / `lmflow run --ui-control` to abort an in-progress utterance cleanly within `< 1` audio chunk.
+- **Low-latency chunked streaming** — sentence/clause boundary buffering (`.,!?;` and CJK `。！？；：`) + `Context::ContinueStreaming()` emitting configurable 40 ms `LAMFLOW_DTYPE_F32` `[frames, 1]` chunks with canonical audio metadata.
+- **Live zero-downtime control & barge-in** — hot-swap `speed`, `speaker_id`, `gain`, `chunk_ms`, or increment `barge_in_generation` via `Graph::UpdateNodeOptions` / `lamflow run --ui-control` to abort an in-progress utterance cleanly within `< 1` audio chunk.
 
 ## Kernels & Audio Contract
 
@@ -22,43 +22,43 @@ Completes LMFlow's on-device **See + Hear + Think + Speak** multimodal loop ([vo
 | `TextStreamSource` | *(none)* | `0: Str` | Streams text as simulated LLM token deltas (`llm.is_final=true` on final token) |
 | `WavAudioSink` | `0: Buffer` (`F32`) | *(none)* | Writes RIFF/WAVE (`pcm16` or `f32`) audio files, auto-detecting sample rate from packet metadata |
 
-**Emitted audio packet contract** (compatible with LMFlow built-in audio sinks and `lmflow-realtime-sinks`):
-- Payload: `LMFlowBuffer`, `LMFLOW_DTYPE_F32`, CPU memory, 2D shape `[frames, 1]` in `[-1.0, 1.0]`.
+**Emitted audio packet contract** (compatible with LamFlow built-in audio sinks and `lamflow-realtime-sinks`):
+- Payload: `LamFlowBuffer`, `LAMFLOW_DTYPE_F32`, CPU memory, 2D shape `[frames, 1]` in `[-1.0, 1.0]`.
 - Packet metadata: `audio.sample_rate` (`i64`), `audio.channels` (`1`), `audio.sample_format` (`"f32"`), `tts.ttfa_ms` (`f64`), `tts.rtf` (`f64`).
 
 ## Prebuilt Releases & Quick Start
 
-Prebuilt SHA-256 verified bundles (including bundled `sherpa-onnx` runtime libraries) are published on [GitHub Releases](https://github.com/lmflow-ai/lmflow-tts/releases) for **4 desktop & edge platforms**:
+Prebuilt SHA-256 verified bundles (including bundled `sherpa-onnx` runtime libraries) are published on [GitHub Releases](https://github.com/lamflow/lamflow-tts/releases) for **4 desktop & edge platforms**:
 
 | Target | Artifact | Format |
 | --- | --- | --- |
-| `linux-x86_64` | `lmflow-tts-<tag>-linux-x86_64.tar.gz` | Shared plugin (`liblmflow_tts.so`) |
-| `linux-aarch64` | `lmflow-tts-<tag>-linux-aarch64.tar.gz` | Shared plugin (`liblmflow_tts.so`) |
-| `macos-arm64` | `lmflow-tts-<tag>-macos-arm64.tar.gz` | Shared plugin (`liblmflow_tts.dylib`) |
-| `windows-x86_64` | `lmflow-tts-<tag>-windows-x86_64.zip` | Shared plugin (`lmflow_tts.dll`) |
+| `linux-x86_64` | `lamflow-tts-<tag>-linux-x86_64.tar.gz` | Shared plugin (`liblamflow_tts.so`) |
+| `linux-aarch64` | `lamflow-tts-<tag>-linux-aarch64.tar.gz` | Shared plugin (`liblamflow_tts.so`) |
+| `macos-arm64` | `lamflow-tts-<tag>-macos-arm64.tar.gz` | Shared plugin (`liblamflow_tts.dylib`) |
+| `windows-x86_64` | `lamflow-tts-<tag>-windows-x86_64.zip` | Shared plugin (`lamflow_tts.dll`) |
 
 ### Option 1 — Install prebuilt plugin (recommended)
 
 ```bash
-lmflow plugin install lmflow-tts
-lmflow kernels --json --contracts | grep TtsSynthesize
+lamflow plugin install lamflow-tts
+lamflow kernels --json --contracts | grep TtsSynthesize
 
 # Run the zero-model streaming demo out of the box
-lmflow run pipelines/streaming_tts_demo.yaml -- \
-  output_wav=/tmp/tts.wav 'text=Hello from LMFlow streaming TTS!'
+lamflow run pipelines/streaming_tts_demo.yaml -- \
+  output_wav=/tmp/tts.wav 'text=Hello from LamFlow streaming TTS!'
 ```
 
-### Option 2 — Build from source against LMFlow v0.9.0+ SDK
+### Option 2 — Build from source against LamFlow v0.9.0+ SDK
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_PREFIX_PATH=/path/to/lmflow-sdk \
+  -DCMAKE_PREFIX_PATH=/path/to/lamflow-sdk \
   -DSHERPA_ONNX_ROOT=/path/to/sherpa-onnx-shared
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 
-LMFLOW_KERNEL_PATH=$PWD/build lmflow run pipelines/streaming_tts_demo.yaml -- \
-  output_wav=/tmp/tts.wav 'text=Hello LMFlow!'
+LAMFLOW_KERNEL_PATH=$PWD/build lamflow run pipelines/streaming_tts_demo.yaml -- \
+  output_wav=/tmp/tts.wav 'text=Hello LamFlow!'
 ```
 
 > Omit `-DSHERPA_ONNX_ROOT` to build with the zero-dependency `synth` backend only.
@@ -71,21 +71,21 @@ Download pre-packaged ONNX voice models from [`k2-fsa/sherpa-onnx` TTS releases]
 
 ```bash
 # Example: kokoro-en-v0_19 (extract to ./models/kokoro-en-v0_19)
-lmflow run pipelines/kokoro_tts.yaml -- \
+lamflow run pipelines/kokoro_tts.yaml -- \
   model_dir=./models/kokoro-en-v0_19 \
   output_wav=/tmp/kokoro.wav \
-  'text=Hello from Kokoro running inside LMFlow!'
+  'text=Hello from Kokoro running inside LamFlow!'
 ```
 
 ### Piper / VITS
 
 ```bash
 # Example: vits-piper-en_US-lessac-medium
-lmflow run pipelines/piper_vits_tts.yaml -- \
+lamflow run pipelines/piper_vits_tts.yaml -- \
   model_dir=./models/vits-piper-en_US-lessac-medium \
   model_file=en_US-lessac-medium.onnx \
   output_wav=/tmp/piper.wav \
-  'text=Hello from Piper VITS running inside LMFlow!'
+  'text=Hello from Piper VITS running inside LamFlow!'
 ```
 
 ## Kernel Options Reference
@@ -129,7 +129,7 @@ lmflow run pipelines/piper_vits_tts.yaml -- \
 `TtsSynthesize` supports transactional live updates via `OnOptionsUpdated`:
 
 - **Hot-swappable**: `speaker_id`, `speed`, `gain`, `silence_scale`, `chunk_ms`, `sentence_buffering`, `min_clause_chars`, `max_clause_chars`, `barge_in_generation`.
-- **Barge-in**: incrementing `barge_in_generation` immediately discards remaining audio chunks of the active utterance, queued sentences, and partially buffered text without restarting the graph or reloading TTS model weights. Pairs with LMFlow's mid-stream barge-in scheduler (`lmflow-ai/lmflow#618`) and `lmflow-realtime-sinks`.
+- **Barge-in**: incrementing `barge_in_generation` immediately discards remaining audio chunks of the active utterance, queued sentences, and partially buffered text without restarting the graph or reloading TTS model weights. Pairs with LamFlow's mid-stream barge-in scheduler (`lamflow/lamflow#618`) and `lamflow-realtime-sinks`.
 - **Immutable (atomically rolled back on change)**: `backend`, `sample_rate`, `num_threads`, `provider`, and model file paths.
 
 ## License

@@ -1,6 +1,6 @@
-# Zero-dependency streaming TTS demo using LMFlow built-in synth backend.
+# Zero-dependency streaming TTS demo using LamFlow built-in synth backend.
 # Run:
-#   lmflow run pipelines/streaming_tts_demo.yaml -- output_wav=/tmp/demo.wav 'text=Hello LMFlow!'
+#   lamflow run pipelines/streaming_tts_demo.yaml -- output_wav=/tmp/demo.wav 'text=Hello LamFlow!'
 nodes:
   - name: text_source
     kernel: TextStreamSource

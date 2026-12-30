@@ -8,20 +8,20 @@
 #include <string>
 #include <vector>
 
-#include <lmflow/flow.hpp>
+#include <lamflow/flow.hpp>
 
-namespace lmflow_tts {
+namespace lamflow_tts {
 
-// Lightweight RIFF/WAVE writer sink for LMFlow F32 [frames, channels] audio
+// Lightweight RIFF/WAVE writer sink for LamFlow F32 [frames, channels] audio
 // streams. Auto-discovers sample rate from packet metadata audio.sample_rate
 // and writes PCM16 (default) or IEEE float32 WAV on EndRun.
-class WavAudioSinkKernel final : public lmflow::Kernel {
+class WavAudioSinkKernel final : public lamflow::Kernel {
  public:
-  static void GetContract(lmflow::Contract& c) {
-    c.InputSetBuiltin(0, LMFLOW_TYPE_BUFFER);
+  static void GetContract(lamflow::Contract& c) {
+    c.InputSetBuiltin(0, LAMFLOW_TYPE_BUFFER);
   }
 
-  lmflow::Status Initialize(lmflow::Context& cc) override {
+  lamflow::Status Initialize(lamflow::Context& cc) override {
     output_path_ = cc.OptionStr("output_path", "");
     default_sample_rate_ =
         static_cast<int32_t>(cc.OptionI64("sample_rate", 24000));
@@ -32,22 +32,22 @@ class WavAudioSinkKernel final : public lmflow::Kernel {
     if (default_sample_rate_ < 8000 || default_sample_rate_ > 192000) {
       return cc.Fail("WavAudioSink: sample_rate must be in [8000, 192000]");
     }
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status BeginRun(lmflow::Context&) override {
+  lamflow::Status BeginRun(lamflow::Context&) override {
     samples_.clear();
     sample_rate_ = default_sample_rate_;
     channels_ = 1;
     has_format_ = false;
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status Process(lmflow::Context& cc) override {
-    const lmflow::Packet pkt = cc.Input(0);
-    LMFlowBuffer buf{};
-    if (!pkt.AsBuffer(&buf) || buf.dtype != LMFLOW_DTYPE_F32) {
-      return cc.Fail("WavAudioSink: expected LMFLOW_DTYPE_F32 audio buffer");
+  lamflow::Status Process(lamflow::Context& cc) override {
+    const lamflow::Packet pkt = cc.Input(0);
+    LamFlowBuffer buf{};
+    if (!pkt.AsBuffer(&buf) || buf.dtype != LAMFLOW_DTYPE_F32) {
+      return cc.Fail("WavAudioSink: expected LAMFLOW_DTYPE_F32 audio buffer");
     }
     if (buf.ndim < 1 || buf.ndim > 2) {
       return cc.Fail("WavAudioSink: expected 1D [frames] or 2D [frames, ch] buffer");
@@ -80,12 +80,12 @@ class WavAudioSinkKernel final : public lmflow::Kernel {
 
     cc.CounterAdd("WavAudioSink.chunks", 1);
     cc.CounterAdd("WavAudioSink.frames", frames);
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status EndRun(lmflow::Context& cc) override {
+  lamflow::Status EndRun(lamflow::Context& cc) override {
     if (output_path_.empty()) {
-      return lmflow::Status::Ok();
+      return lamflow::Status::Ok();
     }
     if (!WriteWav(output_path_, samples_, sample_rate_, channels_,
                   format_ == "f32")) {
@@ -93,7 +93,7 @@ class WavAudioSinkKernel final : public lmflow::Kernel {
           ("WavAudioSink: failed to write WAV file '" + output_path_ + "'")
               .c_str());
     }
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
  private:
@@ -168,4 +168,4 @@ class WavAudioSinkKernel final : public lmflow::Kernel {
   std::vector<float> samples_;
 };
 
-}  // namespace lmflow_tts
+}  // namespace lamflow_tts

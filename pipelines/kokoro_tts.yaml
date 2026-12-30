@@ -1,6 +1,6 @@
 # Neural Kokoro ONNX TTS pipeline (via sherpa-onnx C API).
 # Run:
-#   lmflow run pipelines/kokoro_tts.yaml -- model_dir=./models/kokoro-en-v0_19 output_wav=/tmp/kokoro.wav 'text=Hello from Kokoro!'
+#   lamflow run pipelines/kokoro_tts.yaml -- model_dir=./models/kokoro-en-v0_19 output_wav=/tmp/kokoro.wav 'text=Hello from Kokoro!'
 nodes:
   - name: text_source
     kernel: TextStreamSource

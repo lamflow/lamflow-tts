@@ -8,9 +8,9 @@ on:
       tag:
         description: "Release tag (e.g. v0.1.2)"
         required: true
-      lmflow_tag:
-        description: "LMFlow SDK release tag"
-        default: "v0.10.0"
+      lamflow_tag:
+        description: "LamFlow SDK release tag"
+        default: "v0.12.0"
 
 permissions:
   contents: write
@@ -46,27 +46,27 @@ jobs:
         id: ver
         run: |
           TAG="${{ inputs.tag || github.ref_name }}"
-          LMFLOW_TAG="${{ inputs.lmflow_tag || 'v0.10.0' }}"
+          LAMFLOW_TAG="${{ inputs.lamflow_tag || 'v0.12.0' }}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "lmflow_tag=$LMFLOW_TAG" >> "$GITHUB_OUTPUT"
+          echo "lamflow_tag=$LAMFLOW_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Install patchelf (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y patchelf
 
-      - name: Cache prebuilt LMFlow SDK
-        id: cache-lmflow-sdk
+      - name: Cache prebuilt LamFlow SDK
+        id: cache-lamflow-sdk
         uses: actions/cache@v4
         with:
-          path: .cache/lmflow-sdk
-          key: lmflow-sdk-${{ matrix.target }}-${{ steps.ver.outputs.lmflow_tag }}
+          path: .cache/lamflow-sdk
+          key: lamflow-sdk-${{ matrix.target }}-${{ steps.ver.outputs.lamflow_tag }}
 
-      - name: Download LMFlow SDK
-        if: steps.cache-lmflow-sdk.outputs.cache-hit != 'true'
+      - name: Download LamFlow SDK
+        if: steps.cache-lamflow-sdk.outputs.cache-hit != 'true'
         run: |
-          mkdir -p .cache/lmflow-sdk
-          curl -fSL --retry 5 --retry-delay 3 "https://github.com/lmflow-ai/lmflow/releases/download/${{ steps.ver.outputs.lmflow_tag }}/lmflow-${{ steps.ver.outputs.lmflow_tag }}-${{ matrix.sdk_suffix }}" \
-            | tar -xz -C .cache/lmflow-sdk --strip-components=1
+          mkdir -p .cache/lamflow-sdk
+          curl -fSL --retry 5 --retry-delay 3 "https://github.com/lamflow/lamflow/releases/download/${{ steps.ver.outputs.lamflow_tag }}/lamflow-${{ steps.ver.outputs.lamflow_tag }}-${{ matrix.sdk_suffix }}" \
+            | tar -xz -C .cache/lamflow-sdk --strip-components=1
 
       - name: Cache sherpa-onnx C-API (${{ env.SHERPA_ONNX_VERSION }})
         id: cache-sherpa
@@ -90,7 +90,7 @@ jobs:
       - name: Build & Test
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH="$PWD/.cache/lmflow-sdk" \
+            -DCMAKE_PREFIX_PATH="$PWD/.cache/lamflow-sdk" \
             -DSHERPA_ONNX_ROOT="$PWD/.cache/sherpa-onnx"
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
@@ -105,10 +105,10 @@ jobs:
             --out-dir dist
           TMPDIR_SMOKE=$(mktemp -d)
           mv .cache/sherpa-onnx .cache/sherpa-onnx.hidden
-          LMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lmflow-sdk/bin/lmflow plugin install dist/lmflow-tts-*.tar.gz
-          LMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lmflow-sdk/bin/lmflow plugin verify lmflow-tts
-          LMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lmflow-sdk/bin/lmflow kernels --contracts | grep -q "TtsSynthesize"
-          LMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lmflow-sdk/bin/lmflow run pipelines/streaming_tts_demo.yaml -- text="Hello from LMFlow streaming TTS." output_wav="$TMPDIR_SMOKE/out.wav"
+          LAMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lamflow-sdk/bin/lamflow plugin install dist/lamflow-tts-*.tar.gz
+          LAMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lamflow-sdk/bin/lamflow plugin verify lamflow-tts
+          LAMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lamflow-sdk/bin/lamflow kernels --contracts | grep -q "TtsSynthesize"
+          LAMFLOW_PLUGIN_HOME="$TMPDIR_SMOKE/plugins" .cache/lamflow-sdk/bin/lamflow run pipelines/streaming_tts_demo.yaml -- text="Hello from LamFlow streaming TTS." output_wav="$TMPDIR_SMOKE/out.wav"
           test -s "$TMPDIR_SMOKE/out.wav"
           mv .cache/sherpa-onnx.hidden .cache/sherpa-onnx
           rm -rf "$TMPDIR_SMOKE"
@@ -133,65 +133,65 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ inputs.tag || github.ref_name }}"
-          $lmflowTag = "${{ inputs.lmflow_tag || 'v0.10.0' }}"
+          $lamflowTag = "${{ inputs.lamflow_tag || 'v0.12.0' }}"
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "lmflow_tag=$lmflowTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "lamflow_tag=$lamflowTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
 
-      - name: Cache LMFlow Windows SDK (${{ steps.ver.outputs.lmflow_tag }})
-        id: cache-lmflow-sdk
+      - name: Cache LamFlow Windows SDK (${{ steps.ver.outputs.lamflow_tag }})
+        id: cache-lamflow-sdk
         uses: actions/cache@v4
         with:
-          path: .cache/lmflow-sdk
-          key: lmflow-sdk-windows-x86_64-${{ steps.ver.outputs.lmflow_tag }}
+          path: .cache/lamflow-sdk
+          key: lamflow-sdk-windows-x86_64-${{ steps.ver.outputs.lamflow_tag }}
 
-      - name: Install Rust toolchain (if building LMFlow SDK from source)
-        if: steps.cache-lmflow-sdk.outputs.cache-hit != 'true'
+      - name: Install Rust toolchain (if building LamFlow SDK from source)
+        if: steps.cache-lamflow-sdk.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Acquire LMFlow Windows SDK (${{ steps.ver.outputs.lmflow_tag }})
-        if: steps.cache-lmflow-sdk.outputs.cache-hit != 'true'
+      - name: Acquire LamFlow Windows SDK (${{ steps.ver.outputs.lamflow_tag }})
+        if: steps.cache-lamflow-sdk.outputs.cache-hit != 'true'
         shell: pwsh
         env:
-          SDK_REPO: lmflow-ai/lmflow
-          SDK_TAG: ${{ steps.ver.outputs.lmflow_tag }}
+          SDK_REPO: lamflow/lamflow
+          SDK_TAG: ${{ steps.ver.outputs.lamflow_tag }}
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path .cache/lmflow-sdk | Out-Null
-          $asset = "lmflow-$env:SDK_TAG-windows-x86_64.zip"
+          New-Item -ItemType Directory -Force -Path .cache/lamflow-sdk | Out-Null
+          $asset = "lamflow-$env:SDK_TAG-windows-x86_64.zip"
           $url = "https://github.com/$env:SDK_REPO/releases/download/$env:SDK_TAG/$asset"
           Write-Host "Checking prebuilt Windows SDK at $url ..."
           $PSNativeCommandUseErrorActionPreference = $false
-          & curl.exe -fsSL --retry 3 --retry-delay 2 -o .cache/lmflow-sdk.zip $url 2>$null
-          if ($LASTEXITCODE -eq 0 -and (Test-Path .cache/lmflow-sdk.zip)) {
+          & curl.exe -fsSL --retry 3 --retry-delay 2 -o .cache/lamflow-sdk.zip $url 2>$null
+          if ($LASTEXITCODE -eq 0 -and (Test-Path .cache/lamflow-sdk.zip)) {
             $PSNativeCommandUseErrorActionPreference = $true
-            Expand-Archive -Path .cache/lmflow-sdk.zip -DestinationPath .cache/lmflow-sdk-extract -Force
-            $top = Get-ChildItem .cache/lmflow-sdk-extract -Directory | Select-Object -First 1
+            Expand-Archive -Path .cache/lamflow-sdk.zip -DestinationPath .cache/lamflow-sdk-extract -Force
+            $top = Get-ChildItem .cache/lamflow-sdk-extract -Directory | Select-Object -First 1
             if ($top) {
-              Copy-Item -Path "$($top.FullName)\*" -Destination .cache/lmflow-sdk -Recurse -Force
+              Copy-Item -Path "$($top.FullName)\*" -Destination .cache/lamflow-sdk -Recurse -Force
             } else {
-              Copy-Item -Path ".cache/lmflow-sdk-extract\*" -Destination .cache/lmflow-sdk -Recurse -Force
+              Copy-Item -Path ".cache/lamflow-sdk-extract\*" -Destination .cache/lamflow-sdk -Recurse -Force
             }
-            Remove-Item -Recurse -Force .cache/lmflow-sdk.zip, .cache/lmflow-sdk-extract
+            Remove-Item -Recurse -Force .cache/lamflow-sdk.zip, .cache/lamflow-sdk-extract
           } else {
             Write-Host "Prebuilt Windows SDK not yet published for $env:SDK_TAG; building from tag source..."
-            Remove-Item -Force -ErrorAction SilentlyContinue .cache/lmflow-sdk.zip
+            Remove-Item -Force -ErrorAction SilentlyContinue .cache/lamflow-sdk.zip
             $PSNativeCommandUseErrorActionPreference = $true
-            git clone --depth 1 --branch $env:SDK_TAG "https://github.com/$env:SDK_REPO.git" .cache/lmflow-src
-            cmake -S .cache/lmflow-src -B .cache/lmflow-build -A x64 `
-              -DLMFLOW_BUILD_TESTS=OFF `
-              -DLMFLOW_BUILD_CLI=ON `
-              -DLMFLOW_BUILD_FFMPEG_PLUGINS=OFF `
-              -DLMFLOW_BUILD_SHARED_LIBS=ON
-            cmake --build .cache/lmflow-build --config Release --parallel
-            cmake --install .cache/lmflow-build --config Release --prefix "$PWD\.cache\lmflow-sdk"
-            Remove-Item -Recurse -Force .cache/lmflow-src, .cache/lmflow-build
+            git clone --depth 1 --branch $env:SDK_TAG "https://github.com/$env:SDK_REPO.git" .cache/lamflow-src
+            cmake -S .cache/lamflow-src -B .cache/lamflow-build -A x64 `
+              -DLAMFLOW_BUILD_TESTS=OFF `
+              -DLAMFLOW_BUILD_CLI=ON `
+              -DLAMFLOW_BUILD_FFMPEG_PLUGINS=OFF `
+              -DLAMFLOW_BUILD_SHARED_LIBS=ON
+            cmake --build .cache/lamflow-build --config Release --parallel
+            cmake --install .cache/lamflow-build --config Release --prefix "$PWD\.cache\lamflow-sdk"
+            Remove-Item -Recurse -Force .cache/lamflow-src, .cache/lamflow-build
           }
           $PSNativeCommandUseErrorActionPreference = $true
-          & .cache/lmflow-sdk/bin/lmflow.exe --version
+          & .cache/lamflow-sdk/bin/lamflow.exe --version
 
       - name: Cache sherpa-onnx C-API (${{ env.SHERPA_ONNX_VERSION }})
         id: cache-sherpa
@@ -223,7 +223,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $pyExe = (Get-Command python).Source
           cmake -S . -B build -A x64 `
-            -DCMAKE_PREFIX_PATH="$PWD\.cache\lmflow-sdk" `
+            -DCMAKE_PREFIX_PATH="$PWD\.cache\lamflow-sdk" `
             -DSHERPA_ONNX_ROOT="$PWD\.cache\sherpa-onnx" `
             -DPython3_EXECUTABLE="$pyExe"
           cmake --build build --config Release --parallel
@@ -240,21 +240,21 @@ jobs:
             --target windows-x86_64 `
             --version "${{ steps.ver.outputs.tag }}" `
             --out-dir dist
-          $archive = (Get-ChildItem dist/lmflow-tts-*.zip | Select-Object -First 1).FullName
-          $tmpSmoke = Join-Path $env:RUNNER_TEMP "lmflow-tts-smoke"
+          $archive = (Get-ChildItem dist/lamflow-tts-*.zip | Select-Object -First 1).FullName
+          $tmpSmoke = Join-Path $env:RUNNER_TEMP "lamflow-tts-smoke"
           if (Test-Path $tmpSmoke) { Remove-Item -Recurse -Force $tmpSmoke }
           New-Item -ItemType Directory -Force -Path $tmpSmoke | Out-Null
           Move-Item .cache/sherpa-onnx .cache/sherpa-onnx.hidden
           Remove-Item -Recurse -Force build
-          $env:LMFLOW_PLUGIN_HOME = "$tmpSmoke\plugins"
-          & .cache\lmflow-sdk\bin\lmflow.exe plugin install "$archive"
-          & .cache\lmflow-sdk\bin\lmflow.exe plugin verify lmflow-tts
-          $contracts = (& .cache\lmflow-sdk\bin\lmflow.exe kernels --contracts) | Out-String
+          $env:LAMFLOW_PLUGIN_HOME = "$tmpSmoke\plugins"
+          & .cache\lamflow-sdk\bin\lamflow.exe plugin install "$archive"
+          & .cache\lamflow-sdk\bin\lamflow.exe plugin verify lamflow-tts
+          $contracts = (& .cache\lamflow-sdk\bin\lamflow.exe kernels --contracts) | Out-String
           if ($contracts -notmatch "TtsSynthesize") {
-            throw "TtsSynthesize missing from lmflow kernels --contracts: $contracts"
+            throw "TtsSynthesize missing from lamflow kernels --contracts: $contracts"
           }
           $outWav = ("$tmpSmoke\out.wav").Replace('\', '/')
-          & .cache\lmflow-sdk\bin\lmflow.exe run pipelines/streaming_tts_demo.yaml -- "text=Hello from LMFlow streaming TTS." "output_wav=$outWav"
+          & .cache\lamflow-sdk\bin\lamflow.exe run pipelines/streaming_tts_demo.yaml -- "text=Hello from LamFlow streaming TTS." "output_wav=$outWav"
           if (-not (Test-Path "$tmpSmoke\out.wav") -or (Get-Item "$tmpSmoke\out.wav").Length -lt 4400) {
             throw "Smoke WAV missing or too small"
           }
@@ -295,6 +295,6 @@ jobs:
             gh release create "$TAG" "${ASSETS[@]}" SHA256SUMS.txt \
               --repo "${GITHUB_REPOSITORY}" \
               --target "$GITHUB_SHA" \
-              --title "lmflow-tts $TAG" \
+              --title "lamflow-tts $TAG" \
               --generate-notes
           fi

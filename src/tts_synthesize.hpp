@@ -12,13 +12,13 @@
 #include <utility>
 #include <vector>
 
-#include <lmflow/flow.hpp>
+#include <lamflow/flow.hpp>
 
-#if LMFLOW_TTS_HAS_SHERPA_ONNX
+#if LAMFLOW_TTS_HAS_SHERPA_ONNX
 #include <sherpa-onnx/c-api/c-api.h>
 #endif
 
-namespace lmflow_tts {
+namespace lamflow_tts {
 
 namespace detail {
 
@@ -222,16 +222,16 @@ struct TtsConfig {
   }
 };
 
-class TtsSynthesizeKernel final : public lmflow::Kernel {
+class TtsSynthesizeKernel final : public lamflow::Kernel {
  public:
   ~TtsSynthesizeKernel() override { DestroyEngine(); }
 
-  static void GetContract(lmflow::Contract& c) {
-    c.InputSetBuiltin(0, LMFLOW_TYPE_STR);
-    c.OutputSetBuiltin(0, LMFLOW_TYPE_BUFFER);
+  static void GetContract(lamflow::Contract& c) {
+    c.InputSetBuiltin(0, LAMFLOW_TYPE_STR);
+    c.OutputSetBuiltin(0, LAMFLOW_TYPE_BUFFER);
   }
 
-  lmflow::Status Initialize(lmflow::Context& cc) override {
+  lamflow::Status Initialize(lamflow::Context& cc) override {
     TtsConfig parsed;
     std::string err;
     if (!ParseConfig(cc, &parsed, &err)) {
@@ -250,7 +250,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     }
 
     if (resolved_backend == "sherpa_onnx") {
-#if LMFLOW_TTS_HAS_SHERPA_ONNX
+#if LAMFLOW_TTS_HAS_SHERPA_ONNX
       if (!parsed.HasSherpaModelPath()) {
         return cc.Fail(
             "TtsSynthesize: backend='sherpa_onnx' requires one of "
@@ -282,15 +282,15 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     cfg_ = std::move(parsed);
     resolved_backend_ = resolved_backend;
     ResetRunState();
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status BeginRun(lmflow::Context&) override {
+  lamflow::Status BeginRun(lamflow::Context&) override {
     ResetRunState();
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status OnOptionsUpdated(lmflow::Context& cc) override {
+  lamflow::Status OnOptionsUpdated(lamflow::Context& cc) override {
     TtsConfig next;
     std::string err;
     if (!ParseConfig(cc, &next, &err)) {
@@ -357,16 +357,16 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
       active_utterance_id_ = -1;
       cc.CounterAdd("TtsSynthesize.barge_ins", 1);
     }
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status Process(lmflow::Context& cc) override {
+  lamflow::Status Process(lamflow::Context& cc) override {
     const uint64_t step = cc.ContinuationStep();
     if (step == 0 && !cc.InputIsEmpty(0)) {
-      const lmflow::Packet in_pkt = cc.Input(0);
+      const lamflow::Packet in_pkt = cc.Input(0);
       const char* text_cstr = nullptr;
       if (!in_pkt.AsStr(&text_cstr) || text_cstr == nullptr) {
-        return cc.Fail("TtsSynthesize: expected LMFLOW_TYPE_STR input packet");
+        return cc.Fail("TtsSynthesize: expected LAMFLOW_TYPE_STR input packet");
       }
       const std::string text(text_cstr);
       const int64_t in_ts = cc.InputTimestamp();
@@ -388,7 +388,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
       PendingClause clause = std::move(pending_clauses_.front());
       pending_clauses_.pop_front();
       if (!SynthesizeClause(cc, clause)) {
-        return lmflow::Status(LMFLOW_ERR_KERNEL);
+        return lamflow::Status(LAMFLOW_ERR_KERNEL);
       }
     }
 
@@ -400,7 +400,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
           has_published_bound_ = true;
         }
       }
-      return lmflow::Status::Ok();
+      return lamflow::Status::Ok();
     }
 
     const int32_t sr = std::max<int32_t>(8000, cfg_.sample_rate);
@@ -423,12 +423,12 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     if (active_offset_ < active_samples_.size() || !pending_clauses_.empty()) {
       cc.ContinueStreaming();
     }
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
-  lmflow::Status EndRun(lmflow::Context& cc) override {
-    if (cc.TerminationKind() != LMFLOW_TERMINATION_KIND_NORMAL) {
-      return lmflow::Status::Ok();
+  lamflow::Status EndRun(lamflow::Context& cc) override {
+    if (cc.TerminationKind() != LAMFLOW_TERMINATION_KIND_NORMAL) {
+      return lamflow::Status::Ok();
     }
     const std::string leftover = detail::TrimWhitespace(text_accum_);
     text_accum_.clear();
@@ -454,7 +454,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
       PendingClause clause = std::move(pending_clauses_.front());
       pending_clauses_.pop_front();
       if (!SynthesizeClause(cc, clause)) {
-        return lmflow::Status(LMFLOW_ERR_KERNEL);
+        return lamflow::Status(LAMFLOW_ERR_KERNEL);
       }
       tail.insert(tail.end(), active_samples_.begin(), active_samples_.end());
       active_samples_.clear();
@@ -464,7 +464,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     if (!tail.empty()) {
       EmitAudioChunk(cc, tail.data(), tail.size(), /*is_final=*/true);
     }
-    return lmflow::Status::Ok();
+    return lamflow::Status::Ok();
   }
 
  private:
@@ -474,7 +474,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     std::chrono::steady_clock::time_point arrival_tp{};
   };
 
-  static bool ParseConfig(const lmflow::Context& cc, TtsConfig* out,
+  static bool ParseConfig(const lamflow::Context& cc, TtsConfig* out,
                           std::string* err) {
     TtsConfig cfg;
     cfg.backend = cc.OptionStr("backend", "auto");
@@ -581,7 +581,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     return true;
   }
 
-#if LMFLOW_TTS_HAS_SHERPA_ONNX
+#if LAMFLOW_TTS_HAS_SHERPA_ONNX
   bool CreateSherpaEngine(const TtsConfig& cfg, std::string* err) {
     SherpaOnnxOfflineTtsConfig scfg;
     std::memset(&scfg, 0, sizeof(scfg));
@@ -638,7 +638,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
 #endif
 
   void DestroyEngine() {
-#if LMFLOW_TTS_HAS_SHERPA_ONNX
+#if LAMFLOW_TTS_HAS_SHERPA_ONNX
     if (sherpa_tts_ != nullptr) {
       SherpaOnnxDestroyOfflineTts(sherpa_tts_);
       sherpa_tts_ = nullptr;
@@ -750,12 +750,12 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     }
   }
 
-  bool SynthesizeClause(lmflow::Context& cc, const PendingClause& clause) {
+  bool SynthesizeClause(lamflow::Context& cc, const PendingClause& clause) {
     const auto t0 = std::chrono::steady_clock::now();
     std::vector<float> samples;
 
     if (resolved_backend_ == "sherpa_onnx") {
-#if LMFLOW_TTS_HAS_SHERPA_ONNX
+#if LAMFLOW_TTS_HAS_SHERPA_ONNX
       SherpaOnnxGenerationConfig gcfg;
       std::memset(&gcfg, 0, sizeof(gcfg));
       gcfg.sid = cfg_.speaker_id;
@@ -823,13 +823,13 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
     return true;
   }
 
-  void EmitAudioChunk(lmflow::Context& cc, const float* samples, size_t frames,
+  void EmitAudioChunk(lamflow::Context& cc, const float* samples, size_t frames,
                       bool is_final) {
     const int64_t shape[2] = {static_cast<int64_t>(frames), 1};
     const int64_t emit_ts = NextMonotonicTs(active_cursor_ts_us_);
-    LMFlowBuffer buf{};
-    lmflow::Packet pkt =
-        lmflow::Packet::NewBuffer(2, shape, LMFLOW_DTYPE_F32, &buf).At(emit_ts);
+    LamFlowBuffer buf{};
+    lamflow::Packet pkt =
+        lamflow::Packet::NewBuffer(2, shape, LAMFLOW_DTYPE_F32, &buf).At(emit_ts);
     if (frames > 0 && buf.data != nullptr) {
       std::memcpy(buf.data, samples, frames * sizeof(float));
     }
@@ -868,7 +868,7 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
   std::string resolved_backend_ = "synth";
   int32_t num_speakers_ = 0;
 
-#if LMFLOW_TTS_HAS_SHERPA_ONNX
+#if LAMFLOW_TTS_HAS_SHERPA_ONNX
   const SherpaOnnxOfflineTts* sherpa_tts_ = nullptr;
 #endif
 
@@ -893,4 +893,4 @@ class TtsSynthesizeKernel final : public lmflow::Kernel {
   int64_t active_cursor_ts_us_ = 0;
 };
 
-}  // namespace lmflow_tts
+}  // namespace lamflow_tts
