@@ -48,7 +48,7 @@ lamflow run pipelines/streaming_tts_demo.yaml -- \
   output_wav=/tmp/tts.wav 'text=Hello from LamFlow streaming TTS!'
 ```
 
-### Option 2 — Build from source against LamFlow v0.9.0+ SDK
+### Option 2 — Build from source against LamFlow v0.12.0+ SDK
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \

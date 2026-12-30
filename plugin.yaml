@@ -1,13 +1,13 @@
 schema_version: 1
 name: lamflow-tts
-version: 0.1.2
+version: 0.12.0
 license: Apache-2.0
 repository: https://github.com/lamflow/lamflow-tts
 description: Streaming neural & prosodic TTS kernels for LamFlow (Kokoro / Piper VITS / Matcha / Kitten via sherpa-onnx + built-in synth backend).
 abi:
   core_abi_version: 6
   plugin_abi_version: 3
-  min_lamflow_version: "0.9.0"
+  min_lamflow_version: "0.12.0"
   required_features:
     - kernel_hooks
     - streaming_continue
